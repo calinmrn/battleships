@@ -1,0 +1,65 @@
+Marin Petru Calin - 311CA
+Tema 1 PCLP
+
+
+Codul contine 3 fisiere:
+
+1) battleships.c - contine functia main, alocarile dinamice ale matricilor/vectorilor/structurilor folosite, citirea cheii si a comenzilor si eliberarea memoriei
+2) functions.c - implementarea tuturor functiilor utilizate pentru rezolvarea temei
+3) functions.h - contine definitia structurilor si a functiilor utilizate
+
+
+Pentru a evita folosirea unui numar mare de variabile am optat pentru gruparea datelor in 3 structuri:
+
+1) struct ship - contine informatiile unei nave (coordonate origine, lungimea, orientarea si o variabila ce retine daca nava a fost sau nu distrusa)
+2) struct players - este un vector de structuri cu 2 elemente, unul pentru fiecare jucator si contine informatii precum (numarul total de nave, numarul navelor ce plutesc, matricea jucatorului respectiv si vectorul de struct "ships").
+3) struct stats - contine statisticile fiecarui meci (lovituri totale, lovituri reusite, numarul de nave dintr-un meci si accuratetile)
+
+
+
+    - 1 - Jocul Battleships
+    
+    In main se citeste numarul de meciuri "J" si se aloca dinamic matricea de caractere ce retine numele navelor. In fiecare meci se calculeaza numarul de nave ale fiecarui jucator prin intermediul functiei "player_ship_counter"
+    si se aloca dinamic matricile fiecarui jucator.
+    
+    Functia "ship_input" inregistreaza navele celor doi jucatori alternativ, determina lungimea folosind "ship_type", verifica validitatea coordonatelor prin "coords_validity" (determina daca coordonatele se afla in interiorul 
+    matricii si nu se suprapun cu o alta nava existenta), iar "ship_place" marcheaza celulele cu lungimea navei respective. Datele fiecarei nave sunt de asemenea salvate in vectorul de structuri ship.
+    
+    Functia "attack_sequence" citeste coordonatele de atac alternativ (dupa afisarea matricilor). Celulele marcate cu "0" reprezinta apa, cele marcate cu "-1" reprezinta celule deja atacate iar incrementarea celulelor cu valoarea
+    "i" in "i+1" permite functiei "calculate_hit" sa identifice nava lovita fara a mai fi nevoie sa parcurg cu o bucla "for" fiecare nava (lucru care functiona pentru teste mici, dar pica pentru dimensiuni mai mari ale matricii).
+    "calculate_hit" verifica daca nava era deja distrusa si considera lovitura una ratata, sau daca coordonatele introduse reprezinta originea unei nave rezulta distrugerea acelei nave. Cu fiecare atac se incrementeaza contoarele
+    de lovituri din structura "stats" iar celula lovita devine "-1". La finalul fiecarui meci se calculeaza accuratetea meciului prin functia "find_match_acc" si se elibereaza memoria alocata matricilor si vectorilor de structuri
+    dedicate navelor.
+    
+    
+    
+    - 2 - Statistici
+    
+    Dupa finalizarea meciurilor se citeste cheia "key". Daca aceasta nu este "Q", intram intr-o bucla in care se citesc o serie de comenzi pana la introducerea unei comenzi "Q". In cazul in care cheia este "-", programul stie
+    faptul ca nu este nevoie de o decriptare a comenzilor si intra in functia "statistics"
+    
+    Functiile "find_match_acc" si "find_total_acc" calculeaza acuratetea unui jucator intr-un anumit meci, respectiv acuratetea totala pe toate meciurile in functie de numarul de nave din fiecare meci.
+    
+    Functia "statistics" identifica jucatorul, numarul meciurilor ("U" pentru un singur meci si afla indicele meciului folosind functia "find_round", "T" pentru toate meciurile"), acuratetea (cu precizie de 2 zecimale) si
+    tipul (MIN, MAX), iar in functie de datele identificate intra intr-una din 4 functii dedicate celor 4 cerinte (stats1,stats2,stats3,stats4). "one_round_stats" este apelata daca numarul meciurilor din comanda este de 1 
+    (caracterul "U") si apeleaza "stats2" si "stats4" iar functia "all_rounds_stats" apeleaza "stats1" si "stats3".
+    
+    Functia "all_round_stats" foloseste o copie auxiliara a vectorului "stats" pentru a nu afecta datele originale. "stats3" - MAX, sorteaza meciurile crescator in functie de contributie si le anuleaza accuratetea cat timp media 
+    ramane peste acuratetea tinta. "stats1" - MIN, sorteaza meciurile descrescator in functie de contributie si le modifica acuratetea la 100% pana cand media atinge acuratetea tinta.
+    
+    Odata cu revenirea in functia initiala "statistics", programul adauga o marja de eroare de 1e-9 (0.000000001) acuratetii finale pentru a preveni erori in precizie.
+    
+    
+    
+    - 3 - Hill Cipher
+    
+    "hill_cipher" apeleaza functia "hill" daca este nevoie de decriptare (conditie stabilita de variabila booleana condition) si foloseste aceeasi logica ca in capitolul precedent (daca meciul nu exista, afiseaza mesajul de
+    eroare necriptat si se intoarce), formateaza in sirul final "result" rezultatul, il cripteaza folosind "hill" (atunci cand variabila condition = false") si il afiseaza.
+    
+    Functia "hill" determina dimensiunea matricei cheie (imparte mesajul in bucati de lungime "counter"). Daca ultima bucata din mesaj are mai putine caractere decat "counter", variabila "size" determina lungimea ramasa si foloseste doar primele size * size caractere din cheie. Pentru fiecare bucata se aloca dinamic matricea cheie si matricea inversa, se aplica fie inversare si inmultire in caz de decriptie, fie doar inmultire in caz de encriptie si apoi elibereaza memoria alocata.
+    
+    Functiile "mod", "coeficient" si "invert_matrix" calculeaza inversa matricei MOD 37 folosind formula cu determinant si matricea adjuncta (pentru dimensiunile 1, 2, 3 ale matricii). Functia "mod" gaseste inversul modular al
+    determinantului MOD 37, iar "invert_matrix" determina transpusa adjunctei inmultita cu inversul determinantului, plasand fiecare valoare in intervalul [0, 36]. Functia "multiply_matrix" transforma bucata de caractere intr-un
+    vector de numere, o inmulteste cu matricea transmisa MOD 37 si scrie caracterele rezultate inapoi in sir.
+    
+    La finalul functiei "main" se elibereaza toate matricile/vectorii alocati dinamic.
